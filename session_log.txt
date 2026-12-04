@@ -44,3 +44,76 @@ PS>npm list express cors dotenv nodemon
 PS>npm run dev
 
 ]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>npm run dev
+
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>npm install cors
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>npm run dev
+
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git init
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git commit -m "first commit"
+
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>TerminatingError(TabExpansion2): "Cannot bind argument to parameter 'inputScript' because it is an empty string."
+PS>git remote add origin https://github.com/harshitabisht05/wealthTrack.git
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git commit -m "first commit"
+
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git init
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git commit -m "first commit"
+
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git add .
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git commit -m "first commit"
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git branch -M main
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git remote add origin https://github.com/harshitabisht05/wealthTrack.git
+
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>git push -u origin main
+
+PS>TerminatingError(): "The pipeline has been stopped."
+>> TerminatingError(): "The pipeline has been stopped."
+]633;D;1]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrack\x5cbackendPS E:\Bajaj\Office Work\wealthTrack\backend> ]633;B
+PS>cd..
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git init
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git add .
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git commit -m "first commit"
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git branch -M main
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git remote add origin https://github.com/harshitabisht05/wealthTrack.git
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
+PS>git push -u origin main
+
+]633;D;0]633;A]633;P;Cwd=E:\x5cBajaj\x5cOffice Work\x5cwealthTrackPS E:\Bajaj\Office Work\wealthTrack> ]633;B
