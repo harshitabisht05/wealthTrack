@@ -66,8 +66,7 @@ The backend follows a modular, layered structure to separate responsibilities.
 | Middleware | Process and validate incoming requests |
 | Config | Manage application configurations |
 | Utils | Provide reusable helper functions |
-<!-- | Validators | Validate request data | -->
-
+| Validators | Validate request data |
 
 <!-- ## Development Approach
 
@@ -107,7 +106,7 @@ Development is being carried out in stages:
 - PostgreSQL
 - Git
 
-<!-- ### Backend Setup
+### Backend Setup
 
 Navigate to the backend directory:
 
@@ -119,10 +118,26 @@ Install dependencies:
 
 ```bash
 npm install
+npm install cors express dotenv
+npm install nodemon
 ```
 
 Start the backend development server (after configuring the start script):
 
 ```bash
 npm run dev
-``` -->
+```
+### ONGOING WORK
+
+- ✅ setup
+- ✅ intalls
+- ✅ Database setup
+- ✅ Database connectivity
+- ✅ setup sequelize
+- ✅ 4 models creation `/src/models`
+- ✅ 4 migration file creation `/src/migrations`
+- ✅ 1 seeder file creation `/src/seeder`
+
+
+### ERD 
+![alt text](ERD.pgerd.png)

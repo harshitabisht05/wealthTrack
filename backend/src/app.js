@@ -13,11 +13,9 @@ app.use(cors());
 
 //app
 app.get("/", (req,res)=>{
+    
     return res.status(200).json({message: "Application is running"});
 });
-
-// Register routes (we'll do this later).
-// post("/register", register);
 
 // Export the application.
 module.exports = app;

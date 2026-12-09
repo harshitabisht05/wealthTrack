@@ -1,0 +1,11 @@
+install:
+npm install express pg bcrypt jsonwebtoken dotenv
+
+Database:
+Database name: WealthTrack
+
+- Database connectivity in `backend/src/config/db.js` using seqeulize
+- all models: users, investments, investment_products, transactions in `/models` folder
+- done creating migration files `/src/migration`
+- done creating seeder file `/src/seeder`
+
