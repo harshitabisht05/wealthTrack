@@ -8,4 +8,27 @@ Database name: WealthTrack
 - all models: users, investments, investment_products, transactions in `/models` folder
 - done creating migration files `/src/migration`
 - done creating seeder file `/src/seeder`
+- done creating /register api 
+- done creating /login api
+- done creating /profile 
 
+/register
+{
+    "name": "yashika",
+    "email" : "yashika@gmail.com",
+    "mobile": "7946138595",
+    "password": "happy@0511"   
+}
+{"message":"User Registered!","user":{"id":2,"name":"yashika","email":"yashika@gmail.com","mobile":"7946138595","password":"$2b$10$8ELvnMOh5BvRguqbADdyfu1N7RAWX9Pqh895nhfbhbPJSeLteFJbi","updatedAt":"2026-12-10T12:33:24.003Z","createdAt":"2026-12-10T12:33:24.003Z"}}
+
+/login
+{
+    "email" : "yashika@gmail.com",
+    "password": "happy@0511"
+}
+{"message":"Logged IN!","user":{"id":2,"name":"yashika","email":"yashika@gmail.com","mobile":"7946138595"},"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJ5YXNoaWthQGdtYWlsLmNvbSIsImlhdCI6MTc5Njk2NjEzMSwiZXhwIjoxNzk2OTY5NzMxfQ.slin6Nrup9IAGehM-d0934zsPr4szFzwuOCkZ6Nr83s","expiresIn":"1h"}
+
+/profile
+token
+
+{"message":"You are in Profile!!","user":{"id":2,"email":"yashika@gmail.com","iat":1796970646,"exp":1796974246}}

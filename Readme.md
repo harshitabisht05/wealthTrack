@@ -137,7 +137,9 @@ npm run dev
 - ✅ 4 models creation `/src/models`
 - ✅ 4 migration file creation `/src/migrations`
 - ✅ 1 seeder file creation `/src/seeder`
-
+- ✅ `/register`
+- ✅ `/login`
+- ✅ `/profile`
 
 ### ERD 
 ![alt text](ERD.pgerd.png)

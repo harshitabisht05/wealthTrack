@@ -1,5 +1,4 @@
 const pool = require("./src/config/db");
-
 async function testConnection() {
     try {
         const result = await pool.query("SELECT NOW()");
