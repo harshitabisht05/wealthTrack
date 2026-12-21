@@ -1,11 +1,13 @@
 const express = require("express");
-const { register, login, getProfile } = require("../controllers/auth.controller");
+const { register, login, getProfile, updateProfile } = require("../controllers/auth.controller");
 const authMiddleware = require("../middleware/auth.middleware");
 const products = require("../controllers/product.controller");
 const { getPortfolio } = require("../controllers/portfolio.controller");
 const { getDashboard } = require("../controllers/dashboard.controller");
 const validate = require("../middleware/validate.middleware");
-const { registerSchema, loginSchema } = require("../validators/auth.validator");
+const { registerSchema, loginSchema, updateProfileSchema } = require("../validators/auth.validator");
+const { getProductReport } = require("../controllers/reports.controller");
+const { productReportQuerySchema } = require("../validators/reports.validator");
 const {
     addInvestment,
     getInvestments,
@@ -31,6 +33,7 @@ router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
 
 router.get("/profile", authMiddleware, getProfile);
+router.put("/profile", authMiddleware, validate(updateProfileSchema), updateProfile);
 
 router.get("/products", products);
 router.get("/portfolio", authMiddleware, getPortfolio);
@@ -44,5 +47,8 @@ router.delete("/investments/:id", authMiddleware, validate(investmentIdParamSche
 
 router.post("/transactions", authMiddleware, validate(createTransactionSchema), addTransaction);
 router.get("/transactions", authMiddleware, validate(getTransactionsQuerySchema, "query"), getTransactions);
+
+// Product-wise report. /reports/product-summary is the path named in the project guide.
+router.get(["/reports/products", "/reports/product-summary"], authMiddleware, validate(productReportQuerySchema, "query"), getProductReport);
 
 module.exports = router;

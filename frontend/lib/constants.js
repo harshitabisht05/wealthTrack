@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  BarChart3,
   BriefcaseBusiness,
   Compass,
   Fingerprint,
@@ -16,6 +17,7 @@ export const NAV_ITEMS = [
   { label: "Investments", icon: BriefcaseBusiness },
   { label: "Transactions", icon: ArrowLeftRight },
   { label: "Portfolio", icon: PieChart },
+  { label: "Reports", icon: BarChart3 },
   { label: "Products", icon: Compass },
   { label: "Profile", icon: Fingerprint },
 ];
@@ -68,6 +70,17 @@ export function todayDateOnly() {
 export const TRANSACTION_RULES = {
   minAmount: 1,
   remarksMaxLength: 500,
+};
+
+/**
+ * Profile rules mirrored from the backend updateProfileSchema
+ * (backend/src/validators/auth.validator.js).
+ */
+export const PROFILE_RULES = {
+  nameMin: 2,
+  nameMax: 100,
+  namePattern: /^[a-zA-Z0-9 ]+$/,
+  mobilePattern: /^[0-9]{10}$/,
 };
 
 export const ALLOCATION_COLORS = [

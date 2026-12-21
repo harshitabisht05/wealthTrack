@@ -1,4 +1,4 @@
-const {registerUser, loginUser, getUserProfile} = require("../services/auth.service");
+const {registerUser, loginUser, getUserProfile, updateUserProfile} = require("../services/auth.service");
 
 const register = async (req, res, next) => {
     try {
@@ -41,8 +41,23 @@ const getProfile = async (req, res, next) => {
     }
 };
 
+const updateProfile = async (req, res, next) => {
+    try {
+        // The user id comes only from the verified JWT, never from the body or URL.
+        const user = await updateUserProfile(req.user.id, req.validatedBody);
+        return res.status(200).json({
+            success: true,
+            message: "Profile updated successfully",
+            data: { user }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
-    getProfile
+    getProfile,
+    updateProfile
 };

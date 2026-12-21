@@ -60,6 +60,29 @@ export function fetchPortfolio(token) {
 }
 
 /**
+ * PUT /profile — update the signed-in user's own name and/or mobile.
+ * payload: { name?, mobile? }
+ */
+export function updateProfile(token, payload) {
+  return api("/profile", {
+    token,
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * GET /reports/products — product-wise report; optional { from, to } on investment_date.
+ */
+export function fetchProductReport(token, { from, to } = {}) {
+  const query = new URLSearchParams();
+  if (from) query.set("from", from);
+  if (to) query.set("to", to);
+  const qs = query.toString();
+  return api(`/reports/products${qs ? `?${qs}` : ""}`, { token });
+}
+
+/**
  * POST /transactions — record an INVEST or WITHDRAW against an investment.
  * payload: { investment_id, type, amount, transaction_date, remarks? }
  */

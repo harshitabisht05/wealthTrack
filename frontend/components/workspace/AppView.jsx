@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
-import { api, fetchDashboard, fetchPortfolio } from "../../lib/api";
+import { api, fetchDashboard, fetchPortfolio, updateProfile } from "../../lib/api";
 import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
@@ -13,14 +13,15 @@ import OverviewTab from "./OverviewTab";
 import PortfolioTab from "./PortfolioTab";
 import ProductsTab from "./ProductsTab";
 import ProfileTab from "./ProfileTab";
+import ReportsTab from "./ReportsTab";
 import TransactionsTab from "./TransactionsTab";
 
 /**
  * AppView — Main authenticated workspace container.
- * Coordinates active tab navigation, product catalogue loading, profile refresh,
- * the Add Investment / Record Transaction modals, and transient toast notifications.
+ * Coordinates active tab navigation, product catalogue loading, profile refresh
+ * and updates, the Add Investment / Record Transaction modals, and toast notifications.
  */
-export default function AppView({ user, token, onSignOut }) {
+export default function AppView({ user, token, onSignOut, onUserUpdated }) {
   const [current, setCurrent] = useState("Overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [products, setProducts] = useState([]);
@@ -48,6 +49,8 @@ export default function AppView({ user, token, onSignOut }) {
   // Bumped when the transaction ledger changes, so history / detail views re-fetch.
   const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
   const [detailRefreshKey, setDetailRefreshKey] = useState(0);
+  // Bumped whenever balances change, so the Reports tab re-fetches.
+  const [reportRefreshKey, setReportRefreshKey] = useState(0);
 
   async function loadProducts() {
     setProductsLoading(true);
@@ -140,10 +143,25 @@ export default function AppView({ user, token, onSignOut }) {
     }
   }
 
+  // PUT /profile. Throws on failure so ProfileTab can show the error inline.
+  async function saveProfile(changes) {
+    const res = await updateProfile(token, changes);
+    const updated = res?.data?.user;
+    if (updated) {
+      setProfile(updated);
+      setProfileError("");
+      setProfileMessage("");
+      onUserUpdated?.(updated); // sidebar + header + stored session, token unchanged
+    }
+    setToast("Profile updated successfully.");
+    return updated;
+  }
+
   function refreshAllWealthData() {
     loadInvestments();
     loadDashboard();
     loadPortfolio();
+    setReportRefreshKey((k) => k + 1);
   }
 
   // After INVEST/WITHDRAW: every balance shown in the app is re-read from the backend.
@@ -234,6 +252,14 @@ export default function AppView({ user, token, onSignOut }) {
             />
           )}
 
+          {current === "Reports" && (
+            <ReportsTab
+              token={token}
+              refreshKey={reportRefreshKey}
+              onAdd={() => setShowModal(true)}
+            />
+          )}
+
           {current === "Products" && (
             <ProductsTab
               products={products}
@@ -254,6 +280,7 @@ export default function AppView({ user, token, onSignOut }) {
               error={profileError}
               profileMessage={profileMessage}
               onRefreshProfile={() => refreshProfile(true)}
+              onSaveProfile={saveProfile}
             />
           )}
 
