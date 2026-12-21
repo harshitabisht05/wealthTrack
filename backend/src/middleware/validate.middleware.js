@@ -12,6 +12,8 @@ const validate = (schema, source = "body") => (req, res, next) => {
         req.validatedQuery = value;
     } else if (source === "params") {
         req.validatedParams = value;
+    } else if (source === "body") {
+        req.validatedBody = value;
     }
 
     next();

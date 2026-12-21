@@ -58,3 +58,30 @@ export function fetchDashboard(token) {
 export function fetchPortfolio(token) {
   return api("/portfolio", { token });
 }
+
+/**
+ * POST /transactions — record an INVEST or WITHDRAW against an investment.
+ * payload: { investment_id, type, amount, transaction_date, remarks? }
+ */
+export function createTransaction(token, payload) {
+  return api("/transactions", {
+    token,
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+/**
+ * GET /transactions — the user's transaction history.
+ * params: { type?, from?, to?, investmentId?, page?, limit? } — empty values are omitted.
+ */
+export function fetchTransactions(token, params = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      query.set(key, String(value));
+    }
+  }
+  const qs = query.toString();
+  return api(`/transactions${qs ? `?${qs}` : ""}`, { token });
+}

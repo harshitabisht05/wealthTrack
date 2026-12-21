@@ -7,16 +7,18 @@ import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
 import InvestmentDetailModal from "../investments/InvestmentDetailModal";
+import TransactionModal from "../transactions/TransactionModal";
 import InvestmentsTab from "./InvestmentsTab";
 import OverviewTab from "./OverviewTab";
 import PortfolioTab from "./PortfolioTab";
 import ProductsTab from "./ProductsTab";
 import ProfileTab from "./ProfileTab";
+import TransactionsTab from "./TransactionsTab";
 
 /**
  * AppView — Main authenticated workspace container.
  * Coordinates active tab navigation, product catalogue loading, profile refresh,
- * the Add Investment modal, and transient toast notifications.
+ * the Add Investment / Record Transaction modals, and transient toast notifications.
  */
 export default function AppView({ user, token, onSignOut }) {
   const [current, setCurrent] = useState("Overview");
@@ -40,6 +42,11 @@ export default function AppView({ user, token, onSignOut }) {
   const [portfolio, setPortfolio] = useState(null);
   const [portfolioLoading, setPortfolioLoading] = useState(false);
   const [portfolioError, setPortfolioError] = useState("");
+  // Transaction modal: null = closed, { investmentId } = open (investmentId may be null).
+  const [txModal, setTxModal] = useState(null);
+  // Bumped when the transaction ledger changes, so history / detail views re-fetch.
+  const [historyRefreshKey, setHistoryRefreshKey] = useState(0);
+  const [detailRefreshKey, setDetailRefreshKey] = useState(0);
 
   async function loadProducts() {
     setProductsLoading(true);
@@ -138,6 +145,15 @@ export default function AppView({ user, token, onSignOut }) {
     loadPortfolio();
   }
 
+  // After INVEST/WITHDRAW: every balance shown in the app is re-read from the backend.
+  function handleTransactionRecorded() {
+    refreshAllWealthData();
+    setHistoryRefreshKey((k) => k + 1);
+    setDetailRefreshKey((k) => k + 1);
+  }
+
+  const openTransactionModal = (investmentId = null) => setTxModal({ investmentId });
+
   useEffect(() => {
     refreshProfile(false);
     refreshAllWealthData();
@@ -190,6 +206,16 @@ export default function AppView({ user, token, onSignOut }) {
             />
           )}
 
+          {current === "Transactions" && (
+            <TransactionsTab
+              token={token}
+              investments={investments}
+              refreshKey={historyRefreshKey}
+              onAdd={() => openTransactionModal()}
+              onSelectInvestment={(id) => setSelectedInvestmentId(id)}
+            />
+          )}
+
           {current === "Portfolio" && (
             <PortfolioTab
               portfolio={portfolio}
@@ -234,7 +260,11 @@ export default function AppView({ user, token, onSignOut }) {
           products={activeProducts}
           token={token}
           onClose={() => setShowModal(false)}
-          onCreated={refreshAllWealthData}
+          onCreated={() => {
+            // A new investment also creates its initial INVEST transaction.
+            refreshAllWealthData();
+            setHistoryRefreshKey((k) => k + 1);
+          }}
           notify={setToast}
         />
       )}
@@ -243,17 +273,33 @@ export default function AppView({ user, token, onSignOut }) {
         <InvestmentDetailModal
           investmentId={selectedInvestmentId}
           token={token}
+          refreshKey={detailRefreshKey}
+          onRecordTransaction={(id) => openTransactionModal(id)}
           onClose={() => setSelectedInvestmentId(null)}
           onUpdated={(msg) => {
             refreshAllWealthData();
+            setHistoryRefreshKey((k) => k + 1);
             if (msg) setToast(msg);
           }}
           onDeleted={(deletedId, msg) => {
             setSelectedInvestmentId(null);
             setInvestments((prev) => prev.filter((item) => item.id !== deletedId));
             refreshAllWealthData();
+            setHistoryRefreshKey((k) => k + 1);
             if (msg) setToast(msg);
           }}
+        />
+      )}
+
+      {txModal && (
+        <TransactionModal
+          investments={investments}
+          investmentsLoading={investmentsLoading && investments.length === 0}
+          token={token}
+          initialInvestmentId={txModal.investmentId}
+          onClose={() => setTxModal(null)}
+          onRecorded={handleTransactionRecorded}
+          notify={setToast}
         />
       )}
 

@@ -291,4 +291,9 @@ module.exports = {
     getUserInvestmentById,
     updateUserInvestment,
     deleteUserInvestment,
+    // Shared paise (BigInt) helpers, reused by the transactions service.
+    toCents,
+    formatCents,
+    calculateInvestmentMetrics,
+    createHttpError,
 };

@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   BriefcaseBusiness,
   Compass,
   Fingerprint,
@@ -13,6 +14,7 @@ import {
 export const NAV_ITEMS = [
   { label: "Overview", icon: Gauge },
   { label: "Investments", icon: BriefcaseBusiness },
+  { label: "Transactions", icon: ArrowLeftRight },
   { label: "Portfolio", icon: PieChart },
   { label: "Products", icon: Compass },
   { label: "Profile", icon: Fingerprint },
@@ -27,6 +29,46 @@ export const money = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
+
+/**
+ * INR formatter that always shows paise (e.g. ₹10,000.00), used for
+ * transaction amounts where the exact recorded value matters.
+ */
+export const moneyExact = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/**
+ * Formats a DATEONLY value ("YYYY-MM-DD") as DD/MM/YYYY (en-IN) without
+ * timezone conversion, so a date never shifts by a day.
+ */
+export function formatDateIN(value) {
+  if (!value) return "—";
+  const [y, m, d] = String(value).slice(0, 10).split("-");
+  if (!y || !m || !d) return "—";
+  return `${d}/${m}/${y}`;
+}
+
+/**
+ * Today's date as YYYY-MM-DD in the browser's local timezone.
+ */
+export function todayDateOnly() {
+  return new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * Transaction rules mirrored from the backend validator
+ * (backend/src/validators/transaction.validator.js).
+ */
+export const TRANSACTION_RULES = {
+  minAmount: 1,
+  remarksMaxLength: 500,
+};
 
 export const ALLOCATION_COLORS = [
   "#168578",

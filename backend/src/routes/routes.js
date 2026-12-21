@@ -19,7 +19,11 @@ const {
     investmentIdParamSchema,
     updateInvestmentSchema,
 } = require("../validators/investments.validator");
-// const {transactionsSchema} = require("../validators/transaction.validator");
+const { addTransaction, getTransactions } = require("../controllers/transactions.controller");
+const {
+    createTransactionSchema,
+    getTransactionsQuerySchema,
+} = require("../validators/transaction.validator");
 
 const router = express.Router();
 
@@ -37,5 +41,8 @@ router.get("/investments", authMiddleware, validate(getInvestmentsQuerySchema, "
 router.get("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), getInvestmentById);
 router.put("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), validate(updateInvestmentSchema), updateInvestment);
 router.delete("/investments/:id", authMiddleware, validate(investmentIdParamSchema, "params"), deleteInvestment);
+
+router.post("/transactions", authMiddleware, validate(createTransactionSchema), addTransaction);
+router.get("/transactions", authMiddleware, validate(getTransactionsQuerySchema, "query"), getTransactions);
 
 module.exports = router;

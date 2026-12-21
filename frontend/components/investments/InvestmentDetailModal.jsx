@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowLeftRight,
   Calendar,
   Edit3,
   LoaderCircle,
@@ -30,6 +31,8 @@ export default function InvestmentDetailModal({
   onClose,
   onUpdated,
   onDeleted,
+  onRecordTransaction,
+  refreshKey = 0,
 }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -77,9 +80,11 @@ export default function InvestmentDetailModal({
     }
   }, [investmentId, token]);
 
+  // refreshKey changes after a transaction is recorded elsewhere, so the
+  // balances and transaction list shown here come fresh from the backend.
   useEffect(() => {
     fetchDetail();
-  }, [fetchDetail]);
+  }, [fetchDetail, refreshKey]);
 
   const hasTransactions = transactions.length > 0;
 
@@ -559,18 +564,30 @@ export default function InvestmentDetailModal({
                 <Trash2 size={13} />
                 Delete
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActionError("");
-                  setFieldErrors({});
-                  setMode("edit");
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-deepteal px-4 py-2 text-[11px] font-semibold text-white hover:bg-deepteal/90"
-              >
-                <Edit3 size={13} />
-                Edit investment
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {onRecordTransaction && (
+                  <button
+                    type="button"
+                    onClick={() => onRecordTransaction(investment.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 px-3.5 py-2 text-[11px] font-semibold text-teal hover:bg-teal/[.06]"
+                  >
+                    <ArrowLeftRight size={13} />
+                    Record transaction
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActionError("");
+                    setFieldErrors({});
+                    setMode("edit");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-deepteal px-4 py-2 text-[11px] font-semibold text-white hover:bg-deepteal/90"
+                >
+                  <Edit3 size={13} />
+                  Edit investment
+                </button>
+              </div>
             </div>
           </div>
         )}
