@@ -27,6 +27,7 @@ export default function AppView({ user, token, onSignOut }) {
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
   const [showModal, setShowModal] = useState(false);
+  const [initialProductId, setInitialProductId] = useState("");
   const [selectedInvestmentId, setSelectedInvestmentId] = useState(null);
   const [toast, setToast] = useState("");
   const [profile, setProfile] = useState(user || null);
@@ -188,9 +189,16 @@ export default function AppView({ user, token, onSignOut }) {
               products={products}
               productsLoading={productsLoading}
               productsError={productsError}
-              onAdd={() => setShowModal(true)}
+              onAdd={() => {
+                setInitialProductId("");
+                setShowModal(true);
+              }}
               onNavigate={setCurrent}
               onRetryProducts={loadProducts}
+              onSelectProduct={(product) => {
+                setInitialProductId(String(product.id));
+                setShowModal(true);
+              }}
             />
           )}
 
@@ -232,6 +240,10 @@ export default function AppView({ user, token, onSignOut }) {
               productsLoading={productsLoading}
               productsError={productsError}
               onRetryProducts={loadProducts}
+              onSelectProduct={(product) => {
+                setInitialProductId(String(product.id));
+                setShowModal(true);
+              }}
             />
           )}
 
@@ -258,8 +270,12 @@ export default function AppView({ user, token, onSignOut }) {
       {showModal && (
         <InvestmentModal
           products={activeProducts}
+          initialProductId={initialProductId}
           token={token}
-          onClose={() => setShowModal(false)}
+          onClose={() => {
+            setShowModal(false);
+            setInitialProductId("");
+          }}
           onCreated={() => {
             // A new investment also creates its initial INVEST transaction.
             refreshAllWealthData();

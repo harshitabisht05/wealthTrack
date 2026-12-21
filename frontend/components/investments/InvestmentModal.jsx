@@ -15,11 +15,12 @@ export default function InvestmentModal({
   onClose,
   onCreated,
   notify,
+  initialProductId = "",
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
-    product_id: "",
+    product_id: initialProductId ? String(initialProductId) : "",
     investment_name: "",
     invested_amount: "",
     current_value: "",

@@ -25,6 +25,7 @@ export default function OverviewTab({
   onAdd,
   onNavigate,
   onRetryProducts,
+  onSelectProduct,
 }) {
   const summary = dashboard?.summary;
   const allocation = dashboard?.allocation || [];
@@ -173,6 +174,7 @@ export default function OverviewTab({
           loading={productsLoading}
           error={productsError}
           onRetry={onRetryProducts}
+          onSelectProduct={onSelectProduct}
         />
       </div>
     </>

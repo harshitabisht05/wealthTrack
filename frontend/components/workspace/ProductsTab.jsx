@@ -8,6 +8,7 @@ export default function ProductsTab({
   productsLoading,
   productsError,
   onRetryProducts,
+  onSelectProduct,
 }) {
   return (
     <>
@@ -28,6 +29,7 @@ export default function ProductsTab({
         loading={productsLoading}
         error={productsError}
         onRetry={onRetryProducts}
+        onSelectProduct={onSelectProduct}
       />
     </>
   );
