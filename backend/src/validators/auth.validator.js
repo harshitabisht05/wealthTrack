@@ -15,4 +15,25 @@ const loginSchema = Joi.object({
     password: Joi.string().min(8).required().messages({'any.required' : 'password is required!', 'string.min' :'password must be at least 8 characters' }),
 });
 
-module.exports = {registerSchema,loginSchema};
+// PUT /api/profile — only name and mobile are editable. Unknown keys (email,
+// password, id, userId, createdAt, ...) are rejected by Joi's default object rules.
+// Character rules match registerSchema; mobile uses the same 10-digit convention.
+const updateProfileSchema = Joi.object({
+    name: Joi.string().trim().pattern(/^[a-zA-Z0-9 ]+$/).min(2).max(100).messages({
+        'string.base': 'name must be text',
+        'string.empty': 'name cannot be empty',
+        'string.pattern.base': 'name must contain only letters, numbers, and spaces!',
+        'string.min': 'name must be at least 2 characters',
+        'string.max': 'name cannot exceed 100 characters',
+    }),
+    mobile: Joi.string().trim().pattern(/^[0-9]{10}$/).messages({
+        'string.base': 'Mobile number must be 10 digits.',
+        'string.empty': 'mobile cannot be empty',
+        'string.pattern.base': 'Mobile number must be 10 digits.',
+    }),
+}).min(1).messages({
+    'object.min': 'Provide at least one of: name, mobile',
+    'object.unknown': '{#label} cannot be updated',
+});
+
+module.exports = {registerSchema,loginSchema,updateProfileSchema};

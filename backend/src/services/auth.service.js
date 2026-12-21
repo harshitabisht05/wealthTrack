@@ -71,8 +71,33 @@ const getUserProfile = async (userId) => {
     return user;
 };
 
+// Only these columns can ever be changed through PUT /api/profile.
+const EDITABLE_PROFILE_FIELDS = ["name", "mobile"];
+
+const updateUserProfile = async (userId, updates) => {
+    const user = await User.findByPk(userId);
+    if (!user) {
+        const error = new Error("User not found");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    const changes = {};
+    for (const field of EDITABLE_PROFILE_FIELDS) {
+        if (updates[field] !== undefined) changes[field] = updates[field];
+    }
+
+    // `fields` is a second guard: Sequelize writes only these columns, even if
+    // something else ever ended up in `changes`.
+    await user.update(changes, { fields: EDITABLE_PROFILE_FIELDS });
+
+    // Same safe attribute list as GET /profile — never the password hash.
+    return getUserProfile(userId);
+};
+
 module.exports = {
     registerUser,
     loginUser,
-    getUserProfile
+    getUserProfile,
+    updateUserProfile
 };

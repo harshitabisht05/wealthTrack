@@ -98,4 +98,8 @@ const getUserPortfolio = async (userId) => {
 
 module.exports = {
     getUserPortfolio,
+    // Shared paise (BigInt) helpers, reused by the reports service.
+    toCents,
+    centsToNumber,
+    calculatePct,
 };

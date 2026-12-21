@@ -76,6 +76,24 @@ export default function Home() {
     }
   }
 
+  // After PUT /profile: refresh the stored user so the sidebar, header and a page
+  // reload show the new details. The JWT is left untouched (no re-login needed).
+  function updateSessionUser(updated) {
+    if (!updated) return;
+    setSession((prev) => {
+      if (!prev) return prev;
+      const user = {
+        ...(prev.user || {}),
+        id: updated.id,
+        name: updated.name,
+        email: updated.email,
+        mobile: updated.mobile,
+      };
+      localStorage.setItem("wealthtrack_user", JSON.stringify(user));
+      return { ...prev, user };
+    });
+  }
+
   function signOut() {
     localStorage.removeItem("wealthtrack_token");
     localStorage.removeItem("wealthtrack_user");
@@ -106,6 +124,7 @@ export default function Home() {
       user={session.user}
       token={session.token}
       onSignOut={signOut}
+      onUserUpdated={updateSessionUser}
     />
   );
 }
