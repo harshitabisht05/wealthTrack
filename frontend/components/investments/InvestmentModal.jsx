@@ -1,24 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, LoaderCircle, X } from "lucide-react";
+import { ArrowUpRight, IdCard, LoaderCircle, ShieldAlert, X } from "lucide-react";
 import { api } from "../../lib/api";
 import Field from "../ui/Field";
 
 /**
  * InvestmentModal — Dialog form for recording a new investment via `POST /investments`.
  * Validates amounts and dates before submitting, then triggers `notify` and `onCreated`.
+ *
+ * A saved PAN is required (enforced by the backend). `panStatus` ("ok" | "missing" |
+ * "unknown") lets the dialog say so up front; a 422 PAN_REQUIRED from the API shows
+ * the same message. `onAddPan` takes the user to their profile to add it.
  */
 export default function InvestmentModal({
   products,
+  initialProductId = "",
   token,
   onClose,
   onCreated,
   notify,
-  initialProductId = "",
+  panStatus = "unknown",
+  onAddPan,
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [panRejected, setPanRejected] = useState(false);
+  const panRequired = panStatus === "missing" || panRejected;
   const [form, setForm] = useState({
     product_id: initialProductId ? String(initialProductId) : "",
     investment_name: "",
@@ -47,6 +55,7 @@ export default function InvestmentModal({
   async function submit(e) {
     e.preventDefault();
     setError("");
+    if (panRequired) return; // the backend would refuse it (422 PAN_REQUIRED)
     if (!form.product_id) {
       return setError("Choose an investment product.");
     }
@@ -74,7 +83,11 @@ export default function InvestmentModal({
       notify("Investment added successfully.");
       onClose();
     } catch (e) {
-      setError(e.message);
+      if (e.status === 422 && e.payload?.code === "PAN_REQUIRED") {
+        setPanRejected(true);
+      } else {
+        setError(e.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -114,6 +127,36 @@ export default function InvestmentModal({
             <X size={16} />
           </button>
         </div>
+
+        {panRequired && (
+          <div
+            role="alert"
+            className="mt-5 rounded-xl border border-burgundy/15 bg-rose/5 p-4"
+          >
+            <div className="flex items-start gap-2.5">
+              <ShieldAlert size={16} className="mt-px shrink-0 text-burgundy" />
+              <div>
+                <p className="text-[11px] font-semibold text-slateblue">
+                  PAN required
+                </p>
+                <p className="mt-0.5 text-[10px] text-slateblue/60">
+                  Please add a valid PAN number to your profile before creating an
+                  investment.
+                </p>
+              </div>
+            </div>
+            {onAddPan && (
+              <button
+                type="button"
+                onClick={onAddPan}
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-deepteal px-3.5 py-2 text-[10px] font-semibold text-white hover:bg-deepteal/90"
+              >
+                <IdCard size={13} />
+                Add PAN in profile
+              </button>
+            )}
+          </div>
+        )}
 
         <form onSubmit={submit} className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
@@ -331,7 +374,8 @@ export default function InvestmentModal({
               Cancel
             </button>
             <button
-              disabled={busy || !products.length}
+              disabled={busy || !products.length || panRequired}
+              title={panRequired ? "Add your PAN in your profile first" : undefined}
               className="flex items-center gap-2 rounded-lg bg-deepteal px-4 py-2 text-[10px] font-semibold text-white hover:bg-slateblue disabled:opacity-50"
             >
               {busy && <LoaderCircle size={13} className="animate-spin" />}
