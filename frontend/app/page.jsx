@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import LoginPanel from "../components/auth/LoginPanel";
 import AppView from "../components/workspace/AppView";
-import { api, resetUnauthorizedState, setUnauthorizedHandler } from "../lib/api";
+import { api, requestPasswordReset, resetPassword, resetUnauthorizedState, setUnauthorizedHandler } from "../lib/api";
 
 /**
  * Home — Root entry component for WealthTrack.
@@ -76,6 +76,21 @@ export default function Home() {
     }
   }
 
+  async function recoverPassword(mode, payload) {
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "forgot") await requestPasswordReset(payload.email);
+      else await resetPassword(payload);
+      return true;
+    } catch (e) {
+      setError(e.message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   // After PUT /profile: refresh the stored user so the sidebar, header and a page
   // reload show the new details. The JWT is left untouched (no re-login needed).
   function updateSessionUser(updated) {
@@ -112,6 +127,7 @@ export default function Home() {
     return (
       <LoginPanel
         onAuth={authenticate}
+        onRecovery={recoverPassword}
         busy={busy}
         error={error}
         setError={setError}

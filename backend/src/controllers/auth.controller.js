@@ -1,4 +1,4 @@
-const {registerUser, loginUser, getUserProfile, updateUserProfile} = require("../services/auth.service");
+const {registerUser, loginUser, getUserProfile, updateUserProfile, requestPasswordReset, resetPassword: resetUserPassword} = require("../services/auth.service");
 
 const register = async (req, res, next) => {
     try {
@@ -55,9 +55,29 @@ const updateProfile = async (req, res, next) => {
     }
 };
 
+const forgotPassword = async (req, res, next) => {
+    try {
+        const result = await requestPasswordReset(req.validatedBody.email);
+        return res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const resetPassword = async (req, res, next) => {
+    try {
+        const result = await resetUserPassword(req.validatedBody);
+        return res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     register,
     login,
     getProfile,
     updateProfile
+    ,forgotPassword,
+    resetPassword
 };

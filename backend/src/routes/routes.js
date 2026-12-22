@@ -5,7 +5,7 @@ const products = require("../controllers/product.controller");
 const { getPortfolio } = require("../controllers/portfolio.controller");
 const { getDashboard } = require("../controllers/dashboard.controller");
 const validate = require("../middleware/validate.middleware");
-const { registerSchema, loginSchema, updateProfileSchema } = require("../validators/auth.validator");
+const { registerSchema, loginSchema, updateProfileSchema, forgotPasswordSchema, resetPasswordSchema } = require("../validators/auth.validator");
 const { getProductReport } = require("../controllers/reports.controller");
 const { productReportQuerySchema } = require("../validators/reports.validator");
 const {
@@ -31,6 +31,8 @@ const router = express.Router();
 
 router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
+router.post("/forgot-password", validate(forgotPasswordSchema), require("../controllers/auth.controller").forgotPassword);
+router.post("/reset-password", validate(resetPasswordSchema), require("../controllers/auth.controller").resetPassword);
 
 router.get("/profile", authMiddleware, getProfile);
 router.put("/profile", authMiddleware, validate(updateProfileSchema), updateProfile);

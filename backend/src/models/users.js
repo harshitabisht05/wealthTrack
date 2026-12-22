@@ -26,6 +26,19 @@ const users = sequelize.define('users', {
     password:{
         type:DataTypes.STRING,
         allowNull:false
+    },
+    reset_otp: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
+    reset_otp_expires: {
+        type: DataTypes.DATE,
+        allowNull: true
+    },
+    reset_otp_attempts: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0
     }},
     {
         timestamps: true

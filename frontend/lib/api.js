@@ -22,6 +22,20 @@ export class ApiError extends Error {
   }
 }
 
+export function requestPasswordReset(email) {
+  return api("/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(payload) {
+  return api("/reset-password", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function api(path, { token, skipAuthRedirect = false, ...options } = {}) {
   if (!API_URL) throw new Error("Backend URL is not configured. Copy .env.example to .env.local and set NEXT_PUBLIC_API_URL.");
   let response;

@@ -1,229 +1,178 @@
-# Full Stack WealthTrack Application
+# WealthTrack
 
-A full-stack web application designed to manager your digital wealth in one place, where a user registers, records their investments, and sees their total wealth, profit/loss and asset allocation on one dashboard.
+WealthTrack is a full-stack personal investment tracker. It brings investment records and transaction history together with portfolio totals, returns, and product-wise allocation in one dashboard.
 
-## Tech Stack
+## Features
 
-### Frontend
-- Next.js
-- JavaScript
-- Tailwind CSS
+- Create an account and sign in with token-based authentication.
+- Browse investment products and record investments.
+- Update or remove investment records and review investment details.
+- Record investments and withdrawals in a transaction ledger.
+- View portfolio totals, profit or loss, returns, and asset allocation.
+- Filter and paginate transaction history.
+- View product-wise reports, optionally scoped to an investment date range.
+- Update profile details.
+- Responsive Next.js interface for desktop and mobile.
 
-### Backend
-- Node.js
-- Express.js
-- JavaScript
-- REST API
+## Technology
 
-### Database
-- PostgreSQL
-- pgAdmin 4
+| Area | Stack |
+| --- | --- |
+| Frontend | Next.js 16, React 19, Tailwind CSS, Recharts, Lucide |
+| Backend | Node.js, Express 5 |
+| Database | PostgreSQL with Sequelize 6 |
+| Validation and auth | Joi, bcrypt, JSON Web Tokens |
 
-<!-- ### Development Tools
-- Visual Studio Code
-- Git & GitHub
-- Postman
-- npm -->
+## Project layout
 
-## Project Structure
-#### (For Now!)
 ```text
-WealthTrack/
-│
-├── frontend/               # Next.js application
-│
+wealthTrack/
+├── frontend/
+│   ├── app/                 # Next.js entry point and global styles
+│   ├── components/          # Layout, workspace, portfolio, and UI components
+│   ├── lib/                 # API client, constants, and portfolio helpers
+│   └── .env.example         # Frontend environment template
 ├── backend/
-│ ├── src/
-│ │ ├── config/             # db config, env loading
-│ │ ├── models/             # Sequelize models + associations
-│ │ ├── migrations/         # table creation scripts
-│ │ ├── seeders/            # seed investment_products
-│ │ ├── routes/             # auth, investments, transactions...
-│ │ ├── controllers/        # read req, call service, send res
-│ │ ├── services/           # business logic + calculations
-│ │ ├── middlewares/        # auth (JWT), validate, errorHandler
-│ │ ├── validators/         # joi schemas
-│ │ ├── docs/               # swagger definitions
-│ │ └── app.js
-│ ├── tests/ # jest unit + api tests
-│ ├── .env.example
-│ └── package.json
-│
-├── docs/                  # Project documentation
-│
-└── README.md
+│   ├── src/
+│   │   ├── config/          # Database configuration
+│   │   ├── controllers/     # HTTP request handlers
+│   │   ├── middleware/      # Auth and request validation
+│   │   ├── migrations/      # Database schema migrations
+│   │   ├── models/          # Sequelize models and associations
+│   │   ├── routes/          # API route definitions
+│   │   ├── seeders/         # Investment product seed data
+│   │   ├── services/        # Application and portfolio logic
+│   │   └── validators/      # Joi validation schemas
+│   └── tests/               # Node test runner API and unit tests
+├── ERD.pgerd.png            # Entity relationship diagram
+└── Readme.md
 ```
 
-## Backend Architecture
+## Requirements
 
-The backend follows a modular, layered structure to separate responsibilities.
-
-| Layer | Responsibility |
-|---|---|
-| Routes | Define API endpoints |
-| Controllers | Handle HTTP requests and responses |
-| Services | Implement business logic |
-| Models | Handle database entities and operations |
-| Middleware | Process and validate incoming requests |
-| Config | Manage application configurations |
-| Utils | Provide reusable helper functions |
-| Validators | Validate request data |
-
-<!-- ## Development Approach
-
-Development is being carried out in stages:
-
-1. Development environment setup.
-2. Backend project initialization.
-3. Backend architecture and folder organization.
-4. Database configuration and integration.
-5. API development.
-6. Authentication and authorization.
-7. Frontend development using Next.js.
-8. Frontend and backend integration.
-9. Testing and debugging.
-10. Deployment. -->
-
-## Project Status
-
-**Current Phase:** Initial Backend Setup (Soon)
-<!-- 
-- [x] Development tools installation
-- [x] Backend project initialization
-- [x] Initial folder structure
-- [ ] Database connection
-- [ ] API development
-- [ ] Authentication
-- [ ] Frontend development
-- [ ] Integration and testing
-- [ ] Deployment -->
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js
-- npm
+- Node.js and npm
 - PostgreSQL
-- Git
+- Git (optional, for cloning the repository)
 
-### Backend Setup
+Install and run the backend and frontend in separate terminals. Commands below assume you are in the repository root.
 
-Navigate to the backend directory:
+## Configuration
+
+### Backend
+
+Create `backend/.env` with values for your local PostgreSQL database:
+
+```dotenv
+PORT=5000
+
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=wealthtrack
+DB_USER=postgres
+DB_PASSWORD=replace-with-your-local-password
+
+# Use a long, random secret. Do not commit this file.
+JWT_SECRET=replace-with-a-long-random-secret
+```
+
+Create the database named by `DB_NAME` before running migrations. Keep real credentials out of source control.
+
+### Frontend
+
+Copy the example environment file to `frontend/.env.local` and set the API base URL:
+
+```dotenv
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+```
+
+The frontend defaults to this URL when the variable is omitted. If the backend uses another host or port, update the value and restart the frontend dev server.
+
+## Run locally
+
+### 1. Install backend dependencies and initialize the database
 
 ```bash
 cd backend
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-Create an `.env` file with:
-```bash
-PORT=5000
-
-DB_USER=<username>
-DB_HOST=<localhost>
-DB_NAME=WealthTrack
-DB_PASSWORD=<dbpassword>
-DB_PORT=5432
-
-JWT_SECRET=string
-```
-
-```bash
 npx sequelize-cli db:migrate
 npx sequelize-cli db:seed:all
-```
-Start the backend development server:
-
-```bash
 npm run dev
 ```
-### ONGOING WORK
 
-- ✅ setup
-- ✅ intalls
-- ✅ Database setup
-- ✅ Database connectivity
-- ✅ setup sequelize
-- ✅ 4 models creation `/src/models`
-- ✅ 4 migration file creation `/src/migrations`
-- ✅ 1 seeder file creation `/src/seeder`
-- ✅ `/register`
-- ✅ `/login`
-- ✅ `/profile`
-- ✅ `/products`
+The API listens on `http://localhost:5000` by default. Its root health endpoint is `GET /`. Sequelize CLI reads database credentials from `backend/.env` through the project configuration.
 
-### ERD 
-![alt text](ERD.pgerd.png)
+### 2. Install and run the frontend
 
+In a second terminal from the repository root:
 
-### Test
-
-#### `/register`
-```json
-{
-    "name": "test",
-    "email" : "test@gmail.com",
-    "mobile": "1234567891",
-    "password": "testpassword"   
-}
-```
-Expected Output:
-```json
-{"message":"User Registered!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891","password":"$2b$...","updatedAt":"2026-12-15T07:13:34.828Z","createdAt":"2026-12-15T07:13:34.828Z"}}
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-#### `/login`
-```json
-{
-    "email" : "test@gmail.com",
-    "password": "testpassword"   
-}
-```
-Expected Output:
-```json
-{"message":"Logged IN!","user":{"id":4,"name":"test","email":"test@gmail.com","mobile":"1234567891"},"token":"eyt...","expiresIn":"1h"}
-```
+Open the local URL printed by Next.js (usually `http://localhost:3000`). For a production build, use `npm run build` followed by `npm start` in `frontend/`.
 
-#### `/profile`
-Authorization : Token
+## API overview
 
-Expected Output:
-```json
-{"message":"You are in Profile!!","user":{"id":4,"email":"test@gmail.com","iat":1797318863,"exp":1797322463}}
-```
+The backend mounts its routes under `/api`. Authenticated requests use the header `Authorization: Bearer <token>`.
 
-#### `/products`
+| Method | Endpoint | Auth | Purpose |
+| --- | --- | :---: | --- |
+| `POST` | `/api/register` | No | Register an account |
+| `POST` | `/api/login` | No | Sign in and receive a token |
+| `GET` | `/api/products` | No | List investment products |
+| `GET` | `/api/profile` | Yes | Read the signed-in user's profile |
+| `PUT` | `/api/profile` | Yes | Update profile details |
+| `GET` | `/api/dashboard` | Yes | Read dashboard summary and allocation |
+| `GET` | `/api/portfolio` | Yes | Read consolidated portfolio data |
+| `POST` | `/api/investments` | Yes | Create an investment |
+| `GET` | `/api/investments` | Yes | List investments (supports query options) |
+| `GET` | `/api/investments/:id` | Yes | Read investment details |
+| `PUT` | `/api/investments/:id` | Yes | Update an investment |
+| `DELETE` | `/api/investments/:id` | Yes | Remove an investment |
+| `POST` | `/api/transactions` | Yes | Record an investment or withdrawal transaction |
+| `GET` | `/api/transactions` | Yes | List transactions with filters and pagination |
+| `GET` | `/api/reports/products` | Yes | Read product-wise report (optional `from` and `to`) |
+| `GET` | `/api/reports/product-summary` | Yes | Alias for the product-wise report |
 
-Expected Output:
-```json
-{"messages":"All products fetched!!","products":[{"id":1,"code":"MF","name":"Mutual Funds","description":"Professionally managed investment funds pooling money from multiple investors.","is_active":true,"createdAt":"2026-12-11T10:07:19.667Z","updatedAt":"2026-12-11T10:07:19.667Z"},{"id":2,"code":"STOCK","name":"Stocks / Equities"....}
-```
+Request bodies and query parameters are validated by the backend. Refer to the route validators in `backend/src/validators/` for accepted fields and constraints.
 
-#### `/investments`
-```json
-{
-    "product_id": 1,
-    "investment_name": "Parag",
-    "invested_amount": 50000.00,
-    "current_value": 56450.75,
-    "investment_date": "2025-06-15",
-    "maturity_date": "2025-06-19",
-    "details": {
-      "folio_number": "1029384756",
-      "units": 684.52,
-      "nav_at_purchase": 73.04,
-      "mode": "Lumpsum"
-    },
-    "notes": "Long-term core equity portfolio allocation"
-  }
+## Tests
+
+Run backend tests with:
+
+```bash
+cd backend
+npm test
 ```
 
-Expected Output:
-```json
-{"success":true,"message":"Investment created!!","data":{"investment":{"id":5,"userId":6,"investmentProductId":1,"investment_name":"Parag","invested_amount":"50000.00","current_value":"56450.75","investment_date":"2025-06-15","maturity_date":"2025-06-19","details":{"mode":"Lumpsum","units":684.52,"folio_number":"1029384756","nav_at_purchase":73.04},"notes":"Long-term core equity portfolio allocation","updatedAt":"2026-12-17T10:22:38.032Z","createdAt":"2026-12-17T10:22:38.032Z","deletedAt":null},"transaction":{"id":5,"userId":6,"investment_id":5,"transaction_type":"INVEST","amount":"50000.00","transaction_date":"2025-06-15","remarks":"Initial investment","updatedAt":"2026-12-17T10:22:38.061Z","createdAt":"2026-12-17T10:22:38.061Z"}}}
+API integration tests require a separate, migrated and seeded test database. Set `TEST_DB_NAME` to its name before running the suite. The harness skips integration tests when it is not configured and refuses to use the database configured as the main `DB_NAME`.
+
+PowerShell example:
+
+```powershell
+$env:TEST_DB_NAME = "wealthtrack_test"
+npm test
 ```
+
+Create and migrate that test database before running integration tests. Never point `TEST_DB_NAME` at production or at a database containing data you need to keep.
+
+## Data model
+
+The main entities are users, investment products, investments, and transactions. See the [entity relationship diagram](ERD.pgerd.png). Investments belong to users and products; transactions record investment or withdrawal activity against an investment.
+
+## Security notes
+
+- Do not commit `backend/.env`, `frontend/.env.local`, database passwords, JWT secrets, or real user data.
+- Use a strong, unique `JWT_SECRET` outside local development.
+- Use a dedicated test database for integration tests.
+- The API derives the authenticated user from the verified bearer token.
+
+## Troubleshooting
+
+- **Frontend cannot reach the API:** confirm the backend is running and `NEXT_PUBLIC_API_URL` includes `/api` and the correct port.
+- **Database connection or migration fails:** check PostgreSQL is running, the database exists, and `backend/.env` credentials are correct.
+- **A protected endpoint returns `401`:** sign in again and send the token as `Authorization: Bearer <token>`.
+- **Product list is empty:** run the product seeder after migrations with `npx sequelize-cli db:seed:all` from `backend/`.
+

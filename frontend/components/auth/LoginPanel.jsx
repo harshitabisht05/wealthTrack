@@ -17,7 +17,7 @@ import Field from "../ui/Field";
  * LoginPanel — Unauthenticated entry screen supporting both sign-in and account registration.
  * Validates inputs client-side before delegating submission to `onAuth(mode, form)`.
  */
-export default function LoginPanel({ onAuth, busy, error, setError }) {
+export default function LoginPanel({ onAuth, onRecovery, busy, error, setError }) {
   const [mode, setMode] = useState("login");
   const [form, setForm] = useState({
     name: "",
@@ -26,14 +26,41 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
     password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [notice, setNotice] = useState("");
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     setError("");
+    setNotice("");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       return setError("Enter a valid email address.");
+    }
+    if (mode === "forgot") {
+      const sent = await onRecovery("forgot", { email: form.email.trim() });
+      if (sent) {
+        setMode("reset");
+        setNotice("If an account exists for this email, a code has been sent. Check your inbox and spam folder.");
+      }
+      return;
+    }
+    if (mode === "reset") {
+      if (!/^\d{6}$/.test(form.otp || "")) return setError("Enter the 6-digit code from your email.");
+      if ((form.newPassword || "").length < 8) return setError("Password must be at least 8 characters.");
+      if (form.newPassword !== form.confirmPassword) return setError("Passwords do not match.");
+      const reset = await onRecovery("reset", {
+        email: form.email.trim(),
+        otp: form.otp,
+        newPassword: form.newPassword,
+        confirmPassword: form.confirmPassword,
+      });
+      if (reset) {
+        setMode("login");
+        setForm((current) => ({ ...current, password: "", otp: "", newPassword: "", confirmPassword: "" }));
+        setNotice("Password reset successfully. Sign in with your new password.");
+      }
+      return;
     }
     if (form.password.length < 8) {
       return setError("Password must be at least 8 characters.");
@@ -104,13 +131,17 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
           </div>
 
           <h2 className="display text-[25px] font-semibold tracking-[-.025em] text-slateblue">
-            {mode === "login" ? "Welcome back" : "Create your account"}
+            {mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Enter your reset code"}
           </h2>
 
           <p className="mt-2 text-[12px] leading-5 text-slateblue/50">
             {mode === "login"
               ? "Sign in to continue to your financial workspace."
-              : "Enter your details to get started with WealthTrack."}
+              : mode === "register"
+                ? "Enter your details to get started with WealthTrack."
+                : mode === "forgot"
+                  ? "We’ll email a one-time code to your registered email address."
+                  : "Use the code we emailed you and choose a new password."}
           </p>
         </div>
 
@@ -149,8 +180,7 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
             autoComplete="email"
           />
 
-          {/* Password */}
-          <div>
+          {mode === "login" || mode === "register" ? <div>
             <label className="mb-2 block text-[10px] font-bold uppercase tracking-[.12em] text-slateblue/60">
               Password
             </label>
@@ -179,7 +209,15 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
                 {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
               </button>
             </div>
-          </div>
+          </div> : null}
+
+          {mode === "reset" && <>
+            <Field label="6-digit email code" name="otp" value={form.otp || ""} onChange={update} placeholder="Enter code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} />
+            <Field label="New password" name="newPassword" type="password" value={form.newPassword || ""} onChange={update} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} />
+            <Field label="Confirm new password" name="confirmPassword" type="password" value={form.confirmPassword || ""} onChange={update} placeholder="Enter it again" autoComplete="new-password" minLength={8} />
+          </>}
+
+          {notice && <div role="status" className="rounded-xl border border-teal/20 bg-teal/5 px-4 py-3 text-[12px] leading-5 text-deepteal">{notice}</div>}
 
           {/* Error */}
           {error && (
@@ -200,7 +238,7 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
               <LoaderCircle size={17} className="animate-spin" />
             ) : (
               <>
-                {mode === "login" ? "Sign in to your account" : "Create account"}
+                {mode === "login" ? "Sign in to your account" : mode === "register" ? "Create account" : mode === "forgot" ? "Send reset code" : "Reset password"}
                 <ArrowUpRight
                   size={16}
                   className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -214,19 +252,26 @@ export default function LoginPanel({ onAuth, busy, error, setError }) {
         <div className="mt-7 text-center text-[12px] text-slateblue/50">
           {mode === "login"
             ? "New to WealthTrack?"
-            : "Already have an account?"}
+            : mode === "register" ? "Already have an account?" : "Back to"}
 
           <button
             type="button"
             onClick={() => {
               setMode(mode === "login" ? "register" : "login");
               setError("");
+              setNotice("");
             }}
             className="ml-1.5 font-bold text-teal transition hover:text-deepteal"
           >
             {mode === "login" ? "Create an account" : "Sign in"}
           </button>
         </div>
+        {mode === "login" && <div className="mt-3 text-center">
+          <button type="button" onClick={() => { setMode("forgot"); setError(""); setNotice(""); }} className="text-[12px] font-semibold text-teal transition hover:text-deepteal">Forgot password?</button>
+        </div>}
+        {(mode === "forgot" || mode === "reset") && <div className="mt-3 text-center">
+          <button type="button" onClick={() => { setMode("login"); setError(""); setNotice(""); }} className="text-[12px] font-semibold text-teal transition hover:text-deepteal">Return to sign in</button>
+        </div>}
       </div>
     </div>
   );
