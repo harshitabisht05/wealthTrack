@@ -15,6 +15,15 @@ const addInvestment = async (req, res, next) => {
             data: result
         });
     } catch (err) {
+        // Missing/invalid PAN: 422 in this endpoint's {success, message} format, with
+        // a stable code the frontend uses to offer "Add PAN" instead of parsing text.
+        if (err.code === "PAN_REQUIRED") {
+            return res.status(err.statusCode).json({
+                success: false,
+                code: err.code,
+                message: err.message
+            });
+        }
         next(err);
     }
 };

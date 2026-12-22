@@ -8,6 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { describe, it, before, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { randomPan } = require("./helpers/apiHarness");
 
 const TEST_DB = process.env.TEST_DB_NAME;
 const envFile = path.join(__dirname, "..", ".env");
@@ -53,6 +54,9 @@ if (!TEST_DB || TEST_DB === mainDb) {
         });
         const login = await request("POST", "/api/login", { body: { email, password } });
         assert.equal(login.status, 200, "login should succeed");
+        // Investments require a saved PAN; save one the way a real user would.
+        const saved = await request("PUT", "/api/profile", { token: login.body.token, body: { pan_no: randomPan() } });
+        assert.equal(saved.status, 200, JSON.stringify(saved.body));
         return { token: login.body.token, id: login.body.user.id };
     };
 

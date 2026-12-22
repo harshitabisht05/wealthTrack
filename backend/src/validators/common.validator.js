@@ -49,7 +49,14 @@ const DATE_RANGE_MESSAGES = {
     'range.invalid': '"from" date cannot be later than "to" date',
 };
 
+// Indian PAN: 5 letters, 4 digits, 1 letter (e.g. ABCDE1234F). One source of
+// truth for the profile validator, the User model and the investment PAN check.
+const PAN_PATTERN = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
+const isValidPan = (value) => typeof value === 'string' && PAN_PATTERN.test(value);
+
 module.exports = {
+    PAN_PATTERN,
+    isValidPan,
     todayDateOnly,
     dateOnly,
     fromNotAfterTo,

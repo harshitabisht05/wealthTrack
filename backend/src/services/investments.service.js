@@ -1,4 +1,6 @@
+const User = require("../models/users");
 const sequelize = require("../config/db");
+const { isValidPan } = require("../validators/common.validator");
 const Investments = require("../models/investments");
 const Transactions = require("../models/transactions");
 const InvestmentProducts = require("../models/investment_products");
@@ -8,6 +10,9 @@ const createHttpError = (message, statusCode) => {
     error.statusCode = statusCode;
     return error;
 };
+
+const PAN_REQUIRED_CODE = "PAN_REQUIRED";
+const PAN_REQUIRED_MESSAGE = "Please add a valid PAN number to your profile before creating an investment.";
 
 const createInvestment = async (userId, investment_data) => {
     const { product_id, investment_name, invested_amount, current_value, investment_date, maturity_date, details, notes, remarks = "Initial investment" } = investment_data;
@@ -19,9 +24,34 @@ const createInvestment = async (userId, investment_data) => {
 
     return await sequelize.transaction(async (t) => {
 
-        const investment = await Investments.create({
-            userId, investmentProductId: product_id, investment_name, invested_amount, current_value, investment_date, maturity_date, details, notes
+        // PAN comes only from the authenticated user's saved profile, never from
+        // the request body (investmentsSchema rejects a pan_no key). The row lock,
+        // taken inside this transaction, stops the PAN changing mid-creation.
+        const user = await User.findByPk(userId, {
+            attributes: ["id", "pan_no"],
+            transaction: t,
+            lock: t.LOCK.UPDATE
+        });
+
+        if (!user) {
+            throw createHttpError('User not found!', 404);
+        }
+
+        // PAN is mandatory, and must be well-formed, before any row is written:
+        // no investment and no initial INVEST transaction are created.
+        if (!isValidPan(user.pan_no)) {
+            const error = createHttpError(PAN_REQUIRED_MESSAGE, 422);
+            error.code = PAN_REQUIRED_CODE;
+            throw error;
+        }
+
+        const created = await Investments.create({
+            userId, investmentProductId: product_id, investment_name, invested_amount, current_value, investment_date, maturity_date, details, notes, pan_no: user.pan_no
         }, { transaction: t });
+
+        // The PAN snapshot is stored on the row but kept out of the response,
+        // which keeps the same shape as before.
+        const { pan_no: _panSnapshot, ...investment } = created.get({ plain: true });
 
         let transaction = null;
 
