@@ -16,6 +16,14 @@ const mainDb = fs.existsSync(envFile)
 
 const integrationEnabled = Boolean(TEST_DB) && TEST_DB !== mainDb;
 
+// A random, well-formed test PAN (users.pan_no is UNIQUE, and test files run
+// in parallel processes, so a counter alone could collide).
+const randomPan = () => {
+    const letter = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
+    const digits = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+    return `${letter()}${letter()}${letter()}${letter()}${letter()}${digits}${letter()}`;
+};
+
 /**
  * Registers a skipped placeholder suite when no test DB is configured.
  * Returns true when integration tests may run.
@@ -59,7 +67,9 @@ function createApiHarness() {
         return { status: res.status, body: await res.json() };
     };
 
-    const createUser = async ({ name, mobile = "9876543210" } = {}) => {
+    // Investments need a saved PAN, so by default the user saves one through
+    // PUT /api/profile, as a real user would. Pass { pan: null } for a user without PAN.
+    const createUser = async ({ name, mobile = "9876543210", pan = randomPan() } = {}) => {
         userCounter += 1;
         const email = `api_test_${Date.now()}_${process.pid}_${userCounter}@example.com`;
         const password = "password123";
@@ -69,7 +79,12 @@ function createApiHarness() {
         assert.equal(reg.status, 201, JSON.stringify(reg.body));
         const login = await request("POST", "/api/login", { body: { email, password } });
         assert.equal(login.status, 200, "login should succeed");
-        return { token: login.body.token, id: login.body.user.id, email };
+        const token = login.body.token;
+        if (pan) {
+            const saved = await request("PUT", "/api/profile", { token, body: { pan_no: pan } });
+            assert.equal(saved.status, 200, JSON.stringify(saved.body));
+        }
+        return { token, id: login.body.user.id, email, password, pan: pan || null };
     };
 
     const createInvestment = async (token, { productCode = "MF", invested, current, date = "2026-01-01", name = "Test Fund" }) => {
@@ -107,4 +122,4 @@ function createApiHarness() {
     return { ctx, sequelize, request, createUser, createInvestment };
 }
 
-module.exports = { requireTestDb, createApiHarness };
+module.exports = { requireTestDb, createApiHarness, randomPan };

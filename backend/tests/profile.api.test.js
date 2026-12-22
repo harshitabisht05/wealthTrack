@@ -7,7 +7,7 @@ if (requireTestDb("PUT /api/profile (integration)")) {
     const { request, createUser } = createApiHarness();
     const jwt = require("jsonwebtoken");
 
-    const SAFE_USER_KEYS = ["createdAt", "email", "id", "mobile", "name", "updatedAt"];
+    const SAFE_USER_KEYS = ["createdAt", "email", "id", "mobile", "name", "pan_no", "updatedAt"];
     const putProfile = (token, body) => request("PUT", "/api/profile", { token, body });
     const getProfile = async (token) => (await request("GET", "/api/profile", { token })).body.user;
 
