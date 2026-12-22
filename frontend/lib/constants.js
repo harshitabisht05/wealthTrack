@@ -81,7 +81,16 @@ export const PROFILE_RULES = {
   nameMax: 100,
   namePattern: /^[a-zA-Z0-9 ]+$/,
   mobilePattern: /^[0-9]{10}$/,
+  // Indian PAN, same rule as the backend: 5 letters, 4 digits, 1 letter.
+  panPattern: /^[A-Z]{5}[0-9]{4}[A-Z]$/,
+  panLength: 10,
 };
+
+// "ok" | "missing" (none saved, or not a valid PAN) | "unknown" (profile not loaded yet).
+export function getPanStatus(profile) {
+  if (!profile || !("pan_no" in profile)) return "unknown";
+  return PROFILE_RULES.panPattern.test(profile.pan_no || "") ? "ok" : "missing";
+}
 
 export const ALLOCATION_COLORS = [
   "#168578",

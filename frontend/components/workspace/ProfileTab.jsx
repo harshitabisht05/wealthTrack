@@ -1,20 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CalendarClock,
   Edit3,
+  IdCard,
   LoaderCircle,
   Mail,
   Phone,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   User,
 } from "lucide-react";
-import { PROFILE_RULES } from "../../lib/constants";
+import { PROFILE_RULES, getPanStatus } from "../../lib/constants";
 import Field from "../ui/Field";
 
-function validateProfileForm({ name, mobile }) {
+// Upper-case and drop whitespace as the user types or pastes ("abcde 1234f " → "ABCDE1234F").
+const normalisePan = (value) => value.replace(/\s+/g, "").toUpperCase();
+
+function validateProfileForm({ name, mobile, pan_no }, savedPan) {
   const errs = {};
   const trimmedName = name.trim();
   if (!trimmedName) {
@@ -32,6 +37,14 @@ function validateProfileForm({ name, mobile }) {
     errs.mobile = "Mobile number is required.";
   } else if (!PROFILE_RULES.mobilePattern.test(mobile.trim())) {
     errs.mobile = "Mobile number must be 10 digits.";
+  }
+
+  // PAN is optional until saved; once saved it can be changed but not removed.
+  const pan = normalisePan(pan_no);
+  if (!pan) {
+    if (savedPan) errs.pan_no = "PAN cannot be removed once saved. Enter a valid PAN.";
+  } else if (!PROFILE_RULES.panPattern.test(pan)) {
+    errs.pan_no = "Enter a valid PAN: 5 letters, 4 digits and 1 letter (e.g. ABCDE1234F).";
   }
   return errs;
 }
@@ -56,7 +69,11 @@ function formatCreatedAt(value) {
 /**
  * ProfileTab — Account identity view displaying the authenticated user's
  * profile details from the `GET /profile` endpoint, with an inline edit form
- * for name and mobile (`PUT /profile` via `onSaveProfile`).
+ * for name, mobile and PAN (`PUT /profile` via `onSaveProfile`).
+ *
+ * `addPanRequested` opens the form straight away (the user arrived here from
+ * "Add PAN" in the Add Investment dialog); `onCancelEdit` lets the parent drop
+ * that request.
  */
 export default function ProfileTab({
   profile,
@@ -65,28 +82,47 @@ export default function ProfileTab({
   profileMessage,
   onRefreshProfile,
   onSaveProfile,
+  addPanRequested = false,
+  onCancelEdit,
 }) {
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: "", mobile: "" });
+  const [form, setForm] = useState({ name: "", mobile: "", pan_no: "" });
   const [fieldErrors, setFieldErrors] = useState({});
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const savedPan = profile?.pan_no || "";
+  // Only prompt once GET /profile has told us there is no valid PAN (same rule as
+  // the Add Investment check; a malformed legacy value also counts as missing).
+  const panMissing = getPanStatus(profile) === "missing";
+
   function startEditing() {
-    setForm({ name: profile?.name || "", mobile: profile?.mobile || "" });
+    setForm({
+      name: profile?.name || "",
+      mobile: profile?.mobile || "",
+      pan_no: profile?.pan_no || "",
+    });
     setFieldErrors({});
     setSaveError("");
     setEditing(true);
   }
 
+  useEffect(() => {
+    if (addPanRequested && profile && !editing) startEditing();
+    // Runs when the request arrives or the profile first loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [addPanRequested, Boolean(profile)]);
+
   function cancelEditing() {
     setEditing(false);
     setFieldErrors({});
     setSaveError("");
+    onCancelEdit?.();
   }
 
   const updateField = (e) => {
-    const { name, value } = e.target;
+    const { name } = e.target;
+    const value = name === "pan_no" ? normalisePan(e.target.value) : e.target.value;
     setForm((prev) => ({ ...prev, [name]: value }));
     setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
   };
@@ -96,14 +132,17 @@ export default function ProfileTab({
     if (saving) return; // guard against duplicate submissions
     setSaveError("");
 
-    const errs = validateProfileForm(form);
+    const errs = validateProfileForm(form, savedPan);
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    // Send only the fields that actually changed.
+    // Send only the fields that actually changed. An empty PAN (none saved yet)
+    // is simply not sent, so it stays empty.
     const changes = {};
     if (form.name.trim() !== (profile?.name || "")) changes.name = form.name.trim();
     if (form.mobile.trim() !== (profile?.mobile || "")) changes.mobile = form.mobile.trim();
+    const pan = normalisePan(form.pan_no);
+    if (pan && pan !== savedPan) changes.pan_no = pan;
     if (Object.keys(changes).length === 0) {
       setSaveError("No changes to save.");
       return;
@@ -124,6 +163,12 @@ export default function ProfileTab({
     { label: "Full Name", value: profile?.name, icon: User },
     { label: "Mobile Number", value: profile?.mobile, icon: Phone },
     { label: "Email Address", value: profile?.email, icon: Mail },
+    {
+      label: "PAN Number",
+      value: savedPan,
+      placeholder: "Not added yet",
+      icon: IdCard,
+    },
     {
       label: "Account Created At",
       value: formatCreatedAt(profile?.createdAt),
@@ -272,6 +317,39 @@ export default function ProfileTab({
                 </div>
               </div>
 
+              {addPanRequested && panMissing && (
+                <div className="flex items-start gap-2 rounded-lg bg-teal/5 px-3 py-2.5 text-[10px] text-deepteal">
+                  <IdCard size={14} className="mt-px shrink-0 text-teal" />
+                  Add your PAN and save. You will be taken back to Add Investment.
+                </div>
+              )}
+
+              <div>
+                <Field
+                  label="PAN number"
+                  name="pan_no"
+                  required={false}
+                  value={form.pan_no}
+                  onChange={updateField}
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  autoFocus={addPanRequested && panMissing}
+                  placeholder="ABCDE1234F"
+                  aria-describedby="pan-help"
+                  aria-invalid={Boolean(fieldErrors.pan_no)}
+                />
+                {fieldErrors.pan_no ? (
+                  <p id="pan-help" className="mt-1 text-[10px] text-rose">{fieldErrors.pan_no}</p>
+                ) : (
+                  <p id="pan-help" className="mt-1 text-[10px] text-slateblue/45">
+                    {savedPan
+                      ? "Required for investments. You can change it, but not remove it."
+                      : "Optional now, but required before you can add an investment."}
+                  </p>
+                )}
+              </div>
+
               <div>
                 <span className="mb-1.5 block text-[9px] font-bold uppercase tracking-[.12em] text-slateblue/55">
                   Email address
@@ -313,8 +391,36 @@ export default function ProfileTab({
               </div>
             </form>
           ) : (
+            <>
+            {panMissing && (
+              <div
+                role="status"
+                className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-burgundy/15 bg-rose/5 px-4 py-3"
+              >
+                <div className="flex items-start gap-2.5">
+                  <ShieldAlert size={16} className="mt-px shrink-0 text-burgundy" />
+                  <div>
+                    <p className="text-[11px] font-semibold text-slateblue">
+                      Add your PAN to start adding investments
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-slateblue/55">
+                      A valid PAN must be saved in your profile before you can create an investment.
+                    </p>
+                  </div>
+                </div>
+                {onSaveProfile && (
+                  <button
+                    onClick={startEditing}
+                    className="inline-flex items-center gap-2 rounded-lg bg-deepteal px-3.5 py-2 text-[10px] font-semibold text-white hover:bg-deepteal/90"
+                  >
+                    <IdCard size={13} />
+                    Add PAN
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {details.map(({ label, value, icon: Icon }) => (
+              {details.map(({ label, value, placeholder, icon: Icon }) => (
                 <div
                   key={label}
                   className="rounded-xl border border-slateblue/[.06] bg-paper/60 p-4"
@@ -323,12 +429,19 @@ export default function ProfileTab({
                     <Icon size={13} className="text-teal" />
                     {label}
                   </div>
-                  <div className="mt-1.5 break-words text-[13px] font-semibold text-slateblue">
-                    {value || "—"}
-                  </div>
+                  {value ? (
+                    <div className="mt-1.5 break-words text-[13px] font-semibold text-slateblue">
+                      {value}
+                    </div>
+                  ) : (
+                    <div className="mt-1.5 text-[12px] font-medium text-slateblue/45">
+                      {placeholder || "—"}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
+            </>
           )}
 
           <div className="mt-5 flex items-center gap-2 rounded-lg bg-teal/5 px-3 py-2.5 text-[10px] text-teal">

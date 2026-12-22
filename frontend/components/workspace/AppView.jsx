@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
 import { api, fetchDashboard, fetchPortfolio, updateProfile } from "../../lib/api";
+import { getPanStatus } from "../../lib/constants";
 import Header from "../layout/Header";
 import Sidebar from "../layout/Sidebar";
 import InvestmentModal from "../investments/InvestmentModal";
@@ -34,6 +35,8 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [profileMessage, setProfileMessage] = useState("");
+  // Set when the user leaves Add Investment to add a PAN; reopens the dialog after saving.
+  const [resumeInvestmentAfterPan, setResumeInvestmentAfterPan] = useState(false);
   const [investments, setInvestments] = useState([]);
   const [investmentsLoading, setInvestmentsLoading] = useState(false);
   const [investmentsError, setInvestmentsError] = useState("");
@@ -147,13 +150,34 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
     const res = await updateProfile(token, changes);
     const updated = res?.data?.user;
     if (updated) {
-      setProfile(updated);
+      setProfile(updated); // includes pan_no, so the PAN check below is current
       setProfileError("");
       setProfileMessage("");
       onUserUpdated?.(updated); // sidebar + header + stored session, token unchanged
     }
-    setToast("Profile updated successfully.");
+    if (resumeInvestmentAfterPan && getPanStatus(updated) === "ok") {
+      // The user came from "Add PAN" in the Add Investment dialog: take them back.
+      setResumeInvestmentAfterPan(false);
+      setShowModal(true);
+      setToast("PAN saved. You can now add your investment.");
+    } else {
+      setToast("Profile updated successfully.");
+    }
     return updated;
+  }
+
+  // "Add PAN in profile" from the Add Investment dialog.
+  function goToAddPan() {
+    setShowModal(false);
+    setResumeInvestmentAfterPan(true);
+    setCurrent("Profile");
+    refreshProfile(false); // make sure the form starts from the saved PAN state
+  }
+
+  // Leaving Profile (or cancelling the edit) drops the "return to Add Investment" step.
+  function navigate(tab) {
+    if (tab !== "Profile") setResumeInvestmentAfterPan(false);
+    setCurrent(tab);
   }
 
   function refreshAllWealthData() {
@@ -181,7 +205,7 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
     <div className="min-h-screen">
       <Sidebar
         current={current}
-        setCurrent={setCurrent}
+        setCurrent={navigate}
         user={user}
         onSignOut={onSignOut}
         mobileOpen={mobileOpen}
@@ -207,7 +231,7 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
               productsLoading={productsLoading}
               productsError={productsError}
               onAdd={() => setShowModal(true)}
-              onNavigate={setCurrent}
+              onNavigate={navigate}
               onRetryProducts={loadProducts}
             />
           )}
@@ -269,6 +293,8 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
               profileMessage={profileMessage}
               onRefreshProfile={() => refreshProfile(true)}
               onSaveProfile={saveProfile}
+              addPanRequested={resumeInvestmentAfterPan}
+              onCancelEdit={() => setResumeInvestmentAfterPan(false)}
             />
           )}
 
@@ -287,6 +313,8 @@ export default function AppView({ user, token, onSignOut, onUserUpdated }) {
           products={activeProducts}
           token={token}
           onClose={() => setShowModal(false)}
+          panStatus={getPanStatus(profile)}
+          onAddPan={goToAddPan}
           onCreated={() => {
             // A new investment also creates its initial INVEST transaction.
             refreshAllWealthData();
